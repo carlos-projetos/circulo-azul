@@ -1,19 +1,24 @@
 # Círculo Azul
 
-Repositório público do projeto **Círculo Azul**, mantido por Carlos Projetos (`carlos-projetos`) para organizar código, documentação e evolução do projeto.
+Jogo web educativo público **Círculo Azul 2.0 — Sofia Doce em Movimento**, mantido por Carlos Projetos (`carlos-projetos`).
 
-## Estado atual
+## Demonstração
 
-Estrutura inicial criada. O código-fonte e a documentação detalhada serão acrescentados neste repositório conforme as próximas versões forem publicadas.
+GitHub Pages (branch `main`, raiz), testado e no ar em 26/12/2026:
 
-## Documentação
+https://carlos-projetos.github.io/circulo-azul/
 
-- Este `README.md` é o ponto de entrada do projeto.
-- Decisões, instruções de uso e notas de versão devem ser registradas aqui ou em arquivos de documentação versionados no repositório.
+## Código e documentação
+
+- [`index.html`](index.html) — aplicação em arquivo HTML único.
+- [`METODOLOGIA.md`](METODOLOGIA.md) — metodologia, testes de mesa de revisão, usabilidade, confiabilidade, correções e pendências.
+- Este `README.md` — ponto de entrada do projeto.
 
 ## Como testar
 
-Ainda não há uma versão executável publicada neste repositório. Quando o código for adicionado, as instruções de instalação e teste serão documentadas nesta seção.
+1. Abra o endereço do GitHub Pages em um navegador atualizado; ou baixe o repositório e abra `index.html` localmente.
+2. Confira a tela inicial, os avisos de saúde e os controles de som e tamanho da letra.
+3. Jogue com dados fictícios; a glicemia exibida é simulada.
 
 ## Autoria
 
@@ -21,4 +26,4 @@ Autoria e manutenção: Carlos Projetos (`carlos-projetos`).
 
 ## Limites e licença
 
-Este repositório é público para consulta, mas nenhuma licença de código aberto foi definida até o momento; todos os direitos permanecem reservados, salvo indicação expressa em contrário. O conteúdo está em evolução, pode mudar sem aviso e deve ser revisado e testado antes de qualquer uso em produção. Não inclua senhas, chaves, dados pessoais ou informações sensíveis em arquivos, issues ou commits.
+Conteúdo educativo: não substitui medição real de glicemia nem orientação profissional de saúde; uso com crianças deve ter acompanhamento de adulto/cuidador. Repositório público para consulta, sem licença de código aberto definida até o momento; todos os direitos reservados, salvo indicação expressa em contrário. Projeto em evolução, sem garantia de funcionamento ou disponibilidade. Não inclua senhas, chaves, dados pessoais ou de saúde reais em arquivos, issues ou commits.
