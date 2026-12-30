@@ -1266,4 +1266,86 @@ function pararVoz(){try{if('speechSynthesis' in window)speechSynthesis.cancel()}
  }catch(e){}
 })();
 </script>
+
+<style>
+/* QA 30/12/2026 madrugada: legenda, rolagem e contraste (relato de Carlos jogando).
+   Causas: .btn{background:#0369a1} tardio cobria .ghost/.pink (texto escuro em azul escuro);
+   .card overflow:hidden impedia rolar intro/mapa no toque; legenda fixa nunca sumia e cobria o rodapé. */
+:root{--legendaH:0px}
+.card{overflow-y:auto!important;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding-bottom:calc(10px + var(--legendaH))}
+#scr-mapa .map{flex:0 0 auto;height:min(52dvh,460px);min-height:300px}
+.modal{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding-bottom:calc(14px + var(--legendaH))}
+#comicBox{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
+.srvBody{padding-bottom:calc(env(safe-area-inset-bottom) + 16px + var(--legendaH))!important}
+.btn{color:#fff}
+.btn.ghost{background:#e0f2fe!important;color:#075985!important;box-shadow:0 4px 0 #7dd3fc}
+.btn.pink{background:#be185d!important;color:#fff!important;box-shadow:0 4px 0 #831843}
+.music button{background:#be185d;color:#fff}
+.close,.comicClose{background:#be185d;color:#fff}
+.amigoChoices button.on{background:#0369a1;color:#fff;border-color:#0369a1}
+.shopTarget button.on{background:#be185d;color:#fff;border-color:#be185d}
+.btn.tfNeutral,.srvBtn.tfNeutral{background:linear-gradient(180deg,#0369a1,#075985)!important;color:#fff!important}
+.srvBtn.ghost{background:#e0f2fe!important;color:#075985!important;box-shadow:0 4px 0 #7dd3fc}
+.point{color:#082f49}
+.point.next{background:#be185d;color:#fff}
+.point.done{background:#15803d;color:#fff}
+.point.lock{background:#64748b;color:#fff}
+.point small{color:#082f49}
+#legendaVoz{max-height:26dvh;overflow-y:auto;pointer-events:auto;touch-action:pan-y;overscroll-behavior:contain;font-size:.98rem}
+#legendaFechar{float:right;margin:0 0 6px 10px;min-height:44px;border:2px solid #7dd3fc;background:#082f49;color:#fff;border-radius:999px;padding:8px 14px;font-weight:950;cursor:pointer}
+#librasParado{bottom:calc(8px + var(--legendaH))}
+.skinBtn,.hairBtn,.petColor{border:3px solid #fff;box-shadow:0 2px 8px #0004}
+.skinBtn.on,.hairBtn.on,.petColor.sel{outline:4px solid #be185d;outline-offset:2px}
+</style>
+<script>
+/* QA 30/12/2026 madrugada: legenda completa visível durante a fala, com botão fechar,
+   some sozinha depois da fala (+tempo de leitura) e reserva espaço no rodapé rolável
+   para não cobrir botões; trocar de tela esconde a legenda junto com a voz. */
+(function(){
+  var lg=document.getElementById('legendaVoz'); if(!lg)return;
+  var timer=null;
+  var fechar=document.createElement('button');
+  fechar.id='legendaFechar'; fechar.type='button'; fechar.textContent='✕ Fechar legenda';
+  fechar.setAttribute('aria-label','Fechar legenda');
+  lg.insertBefore(fechar,lg.firstChild);
+  function esconderLegenda(){
+    if(timer){clearTimeout(timer);timer=null}
+    lg.style.display='none';
+    document.documentElement.style.setProperty('--legendaH','0px');
+  }
+  fechar.addEventListener('click',esconderLegenda);
+  function agendarSumir(texto){
+    if(timer)clearTimeout(timer);
+    var espera=Math.min(90000,Math.max(8000,String(texto||'').length*110+4000));
+    timer=setTimeout(function conferir(){
+      var falando=false;
+      try{falando=!!(window.speechSynthesis&&speechSynthesis.speaking)}catch(e){}
+      try{if(typeof voice!=='undefined'&&voice&&!voice.paused&&!voice.ended)falando=true}catch(e){}
+      if(falando){timer=setTimeout(conferir,4000);return}
+      esconderLegenda();
+    },espera);
+  }
+  const _speakLeg=speak;
+  speak=function(text,key,btn){
+    var repetindo=!!(btn&&typeof voiceBtn!=='undefined'&&btn===voiceBtn&&key===voiceKey);
+    var r=_speakLeg(text,key,btn);
+    if(!repetindo){
+      try{
+        lg.style.display='block'; lg.scrollTop=0;
+        document.documentElement.style.setProperty('--legendaH',(lg.offsetHeight+16)+'px');
+        agendarSumir(text);
+      }catch(e){}
+    }
+    return r;
+  };
+  const _pararVozLeg=pararVoz;
+  pararVoz=function(){esconderLegenda();return _pararVozLeg.apply(this,arguments)};
+  const _showLeg=show;
+  show=function(name){
+    var r=_showLeg.apply(this,arguments);
+    try{var el=document.getElementById('scr-'+name);if(el)el.scrollTop=0}catch(e){}
+    return r;
+  };
+})();
+</script>
 </body></html>
