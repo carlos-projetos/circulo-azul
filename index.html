@@ -773,8 +773,8 @@ function itemIcon(id){var it=SHOP.find(function(x){return x.id===id});return it?
 window.amigoSVG=function(a,equip){
   a=a||S.amigo||{genero:'menino',pele:PELES[2],cabelo:'#2b2118'};
   equip=equip||S.amigoEquip||{};
-  var pele=a.pele||PELES[2];
-  var cabelo=CABELO_COR[equip.cabelo]||a.cabelo||'#2b2118';
+  var pele=/^#[0-9a-fA-F]{3,8}$/.test(a.pele||'')?a.pele:PELES[2];
+  var cabelo=CABELO_COR[equip.cabelo]||(/^#[0-9a-fA-F]{3,8}$/.test(a.cabelo||'')?a.cabelo:'#2b2118');
   var roupa=ROUPA_COR[equip.roupa]||'#22c55e';
   var bolsa=BOLSA_COR[equip.bolsa]||'#f59e0b';
   var menina=a.genero==='menina';
@@ -1126,7 +1126,7 @@ var PET_ITEM={id:'pet-especial',icon:'🐱',name:'Pet especial: gatinho e amigos
 if(!SHOP.some(function(x){return x.id===PET_ITEM.id}))SHOP.push(PET_ITEM);
 var TIPOS=[['gatinho','🐱 Gatinho'],['cachorrinho','🐶 Cachorrinho'],['coelhinho','🐰 Coelhinho'],['robozinho','🤖 Robozinho']];
 var CORES=[['#f59e0b','Laranja'],['#ec4899','Rosa'],['#38bdf8','Azul'],['#22c55e','Verde'],['#a78bfa','Roxo'],['#f8fafc','Branquinho']];
-function petDefaults(){if(!S.pet||typeof S.pet!=='object'||Array.isArray(S.pet))S.pet=null;if(S.pet){if(!['gatinho','cachorrinho','coelhinho','robozinho'].includes(S.pet.tipo))S.pet.tipo='gatinho';if(typeof S.pet.cor!=='string')S.pet.cor='#f59e0b';S.pet.nome=String(S.pet.nome||'Bolinha').slice(0,18)||'Bolinha'}}
+function petDefaults(){if(!S.pet||typeof S.pet!=='object'||Array.isArray(S.pet))S.pet=null;if(S.pet){if(!['gatinho','cachorrinho','coelhinho','robozinho'].includes(S.pet.tipo))S.pet.tipo='gatinho';if(!/^#[0-9a-fA-F]{3,8}$/.test(S.pet.cor||''))S.pet.cor='#f59e0b';S.pet.nome=String(S.pet.nome||'Bolinha').slice(0,18)||'Bolinha'}}
 petDefaults();
 window.petLiberado=function(){return S.phase>50||(Array.isArray(S.done)&&S.done.includes(50))};
 window.petSVG=function(){
@@ -1585,6 +1585,152 @@ function pararVoz(){try{if('speechSynthesis' in window)speechSynthesis.cancel()}
   }
   rotularAmigo();
   try{new MutationObserver(rotularAmigo).observe(document.body,{childList:true,subtree:true});}catch(e){}
+})();
+</script>
+<style id="qa-2026-12-30-nova-css">
+#comicBox{padding-bottom:calc(env(safe-area-inset-bottom) + 12px + var(--legendaH))!important}
+.comicTop b{background:#fff;color:#0c2d48;padding:5px 12px;border-radius:999px}
+#librasParado{bottom:calc(8px + var(--legendaH))!important}
+#scr-mapa .card{padding-bottom:calc(84px + var(--legendaH))!important}
+html,body{overflow-x:hidden!important}
+*{min-width:0}
+button{white-space:normal;overflow-wrap:anywhere}
+.row,.nav{flex-wrap:wrap}
+img,svg{max-width:100%}
+@media(max-width:400px){.srvTop{gap:4px!important;padding:8px 6px 4px!important}.srvTop .srvBtn{padding:8px 5px!important;font-size:.74rem!important}.srvTop h2{font-size:.82rem!important}#srvBack{max-width:96px;overflow:hidden;text-overflow:ellipsis}}
+</style>
+<script>
+/* QA 30/12/2026 verificacao nova (equipe dividida): VOCÊ SABIA? deslocado,
+   duas abas apagando compra/progresso/reset, XSS via save, teto de moedas,
+   legenda cobrindo historinha/Libras e nunca sumindo no silencio/retomada,
+   contraste historinha, Servidor 320px, fonte 200%, foco, numero clinico. */
+(function(){
+  /* 1) VOCÊ SABIA? deslocado: afirmacao verdadeira copiava o texto anterior.
+        Realinha afirmacao/explicacao ao proprio texto, sem tocar no conteudo. */
+  try{
+    [SRV_SABIA_BANK,EXTRA_SABIA_BANK].forEach(function(bank){
+      if(!Array.isArray(bank))return;
+      bank.forEach(function(e,i){
+        if(!e||i===0||e.answer!==true)return;
+        var prev=bank[i-1];
+        function ov(a,b){var A=new Set(sabiaNorm(a)),B=new Set(sabiaNorm(b)),n=0;
+          B.forEach(function(w){if(A.has(w))n++});return n/Math.max(1,new Set([].concat([...A],[...B])).size)}
+        if(ov(e.statement,prev.texto)>ov(e.statement,e.texto)+0.05){
+          e.statement=e.texto;
+          e.explain='É isso: '+e.texto.charAt(0).toLowerCase()+e.texto.slice(1);
+        }
+      });
+    });
+  }catch(e){}
+  /* 2) numero clinico fora da regra + emergencia sem condicional */
+  try{
+    PHASES.forEach(function(p){
+      ['sabia','explain','situation'].forEach(function(k){
+        if(typeof p[k]==='string')p[k]=p[k].replace(/de 5 a 15 minutos/g,'alguns minutos').replace(/cerca de 5 a 15 minutos/g,'alguns minutos');});
+      if(Array.isArray(p.options))p.options=p.options.map(function(o){
+        return String(o).replace('acionar o serviço de emergência se o plano indicar','acionar o serviço de emergência sem esperar');});
+    });
+    if(Array.isArray(EXTRA_SABIA_BANK))EXTRA_SABIA_BANK.forEach(function(e){
+      e.texto=String(e.texto).replace(/de 5 a 15 minutos/g,'alguns minutos');});
+  }catch(e){}
+  /* 3) XSS via save: sanear cores antes de pintar, sempre */
+  var CORES=/^#[0-9a-fA-F]{3,8}$/;
+  function sanearCores(){
+    try{
+      if(S&&S.pet&&typeof S.pet==='object'&&!CORES.test(S.pet.cor||''))S.pet.cor='#f59e0b';
+      if(S&&S.amigo&&typeof S.amigo==='object'){
+        if(!CORES.test(S.amigo.pele||''))S.amigo.pele='#e0ac69';
+        if(!CORES.test(S.amigo.cabelo||''))S.amigo.cabelo='#2b2118';}
+    }catch(e){}
+  }
+  sanearCores();
+  try{var _paint=paintSofia;paintSofia=function(){sanearCores();return _paint.apply(this,arguments)};paintSofia();}catch(e){}
+  /* 4) duas abas + teto: merge por uniao sempre; reset/restaurar sobem a geracao
+        e a aba velha adota o estado novo em vez de ressuscitar o antigo */
+  var _saveNovo=save;
+  save=function(){
+    try{
+      S.coins=Math.min(4850,Math.max(0,Math.floor(+S.coins)||0));
+      S.gems=Math.min(10,Math.max(0,Math.floor(+S.gems)||0));
+      var guardado=JSON.parse(localStorage.getItem('circuloAzul100')||'null');
+      if(guardado&&typeof guardado==='object'&&!Array.isArray(guardado)){
+        var genG=Math.floor(+guardado.__gen)||0, genS=Math.floor(+S.__gen)||0;
+        if(window.__qaGenBump){var mudou=S.phase!==(Math.floor(+guardado.phase)||1)||(S.done||[]).length!==(guardado.done||[]).length||S.coins!==(Math.floor(+guardado.coins)||0);S.__gen=mudou?genG+1:genG;}
+        else if(genG>genS){S=guardado;sanearCores();}
+        else{
+          S.__gen=genG;
+          var compraOutra=Array.isArray(guardado.owned)&&guardado.owned.length>(S.owned||[]).length;
+          ['done','sabia','owned','amigoOwned','sabiaBankUsed','consolo'].forEach(function(k){
+            if(Array.isArray(guardado[k]))S[k]=[...new Set([].concat(S[k]||[],guardado[k]))];});
+          if((Math.floor(+guardado.phase)||1)>S.phase)S.phase=Math.floor(+guardado.phase);
+          /* compra da outra aba nao some nem reembolsa: item fica, moeda e a menor
+             entre as abas quando o item ja esta no owned guardado */
+          if(compraOutra)S.coins=Math.min(S.coins,Math.floor(+guardado.coins)||0);
+          if(guardado.equip&&Array.isArray(guardado.owned))
+            ['roupa','cabelo','bolsa'].forEach(function(k){
+              if(guardado.owned.includes(guardado.equip[k])&&compraOutra)
+                {if(!S.equip)S.equip={};S.equip[k]=guardado.equip[k];}});
+        }
+      }
+    }catch(e){}
+    return _saveNovo.apply(this,arguments);
+  };
+  ['restore','confirmResetGame'].forEach(function(nome){
+    var orig=window[nome];if(typeof orig!=='function')return;
+    window[nome]=function(){window.__qaGenBump=true;window.__qaSemMerge=true;
+      try{return orig.apply(this,arguments);}
+      finally{window.__qaGenBump=false;window.__qaSemMerge=false;}};});
+  /* Servidor: salvar mescla por uniao, nao sobrescreve progresso da outra aba */
+  try{
+    var _srvSalvar=srvSalvar;
+    srvSalvar=function(){
+      try{
+        if(!window.__qaGenBump){
+          var d=JSON.parse(localStorage.getItem('circuloAzulServidor')||'[]');
+          var sb=JSON.parse(localStorage.getItem('circuloAzulServidorSabia')||'[]');
+          if(Array.isArray(d))srvDone=[...new Set([].concat(srvDone||[],d))];
+          if(Array.isArray(sb))srvSabiaDone=[...new Set([].concat(srvSabiaDone||[],sb))];
+        }
+      }catch(e){}
+      return _srvSalvar.apply(this,arguments);
+    };
+  }catch(e){}
+  /* 5) legenda: watchdog esconde apos leitura quando ninguem esta falando
+        (silencio e retomada apos pausa incluidos) e reserva espaco sempre */
+  try{
+    var lg=document.getElementById('legendaVoz'),lt=document.getElementById('legendaTxt');
+    if(lg&&lt){
+      var ultimaFala=Date.now(),ultimoTexto='';
+      setInterval(function(){
+        try{
+          if(lg.style.display==='none'||!lg.offsetParent&&lg.style.display!=='block')return;
+          if(lt.textContent!==ultimoTexto){ultimoTexto=lt.textContent;ultimaFala=Date.now();
+            document.documentElement.style.setProperty('--legendaH',(lg.offsetHeight+16)+'px');}
+          var falando=false;
+          try{falando=!!(window.speechSynthesis&&speechSynthesis.speaking)}catch(e){}
+          try{if(typeof voice!=='undefined'&&voice&&!voice.paused&&!voice.ended&&voice.currentTime>0)falando=true}catch(e){}
+          try{if(typeof voicePausedByUser!=='undefined'&&voicePausedByUser)falando=true}catch(e){}
+          if(falando){ultimaFala=Date.now();return}
+          var espera=Math.min(90000,Math.max(8000,String(lt.textContent||'').length*110+4000));
+          if(Date.now()-ultimaFala>espera){
+            lg.style.display='none';
+            document.documentElement.style.setProperty('--legendaH','0px');
+            ultimoTexto='';
+          }
+        }catch(e){}
+      },1000);
+    }
+  }catch(e){}
+  /* 6) foco nao cai para BODY ao fechar Servidor/historinha */
+  function focarBotao(rotulo){
+    setTimeout(function(){
+      var b=[].slice.call(document.querySelectorAll('button')).find(function(x){
+        return x.offsetParent!==null&&x.textContent.indexOf(rotulo)>=0});
+      if(b)b.focus();
+    },60);
+  }
+  try{var _closeSrv=closeServidor;closeServidor=function(){var r=_closeSrv.apply(this,arguments);focarBotao('Servidor');return r};}catch(e){}
+  try{var _closeComic=closeComic;closeComic=function(){var r=_closeComic.apply(this,arguments);focarBotao('História');return r};}catch(e){}
 })();
 </script>
 </body></html>
