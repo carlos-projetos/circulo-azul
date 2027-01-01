@@ -1,5 +1,9 @@
 # Círculo Azul
 
+> **Autor:** Carlos Eduardo Azevedo Rodrigues — Nova Andradina–MS. **O que é:** jogo educativo Círculo Azul 2.0 — Sofia Doce em Movimento, conscientização sobre diabetes tipo 1 (DM1).
+> **Acesso:** https://carlos-projetos.github.io/circulo-azul/
+
+
 Jogo web educativo público **Círculo Azul 2.0 — Sofia Doce em Movimento**, mantido por Carlos Projetos (`carlos-projetos`).
 
 ## Demonstração
